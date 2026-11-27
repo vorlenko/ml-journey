@@ -1,0 +1,5 @@
+{
+  "app": {"debug": true, "greeting": "Привет"},
+  "db": {"options": {"timeout": 5}},
+  "owner": null
+}

@@ -1,0 +1,5 @@
+{
+  "app": {"port": 80},
+  "db": {"host": "db.prod.internal", "options": {"ssl": true}},
+  "features": ["auth", "logging", "metrics"]
+}
