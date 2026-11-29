@@ -6,3 +6,6 @@
 
 # Python bytecode cache
 __pycache__/
+
+# Результаты запусков в Docker (docker-hello/output)
+output/

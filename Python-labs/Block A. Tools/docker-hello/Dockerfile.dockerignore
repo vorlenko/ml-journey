@@ -1,0 +1,9 @@
+# Применяется к контексту сборки (../web-scraper), потому что лежит рядом с Dockerfile
+# и называется <имя Dockerfile>.dockerignore (поддерживается BuildKit).
+# Отправляем в Docker только нужное: без .venv, кэшей и результатов запусков.
+*
+!web_scraper.py
+!requirements.txt
+!pyproject.toml
+!tests/
+tests/**/__pycache__
