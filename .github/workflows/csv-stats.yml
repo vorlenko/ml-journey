@@ -27,9 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -46,17 +46,23 @@ jobs:
 
   test:
     name: pytest (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false        # показать результат всех версий, даже если одна упала
       matrix:
-        # 3.9 — минимальная поддерживаемая версия (README), 3.13 — самая новая
-        python-version: ["3.9", "3.13"]
+        include:
+          # 3.9 — минимальная поддерживаемая версия (README). Её поддержка закончилась в 10.2025,
+          # и сборок 3.9 для ubuntu-latest (26.04) нет, поэтому раннер закреплён на 24.04.
+          - python-version: "3.9"
+            os: ubuntu-24.04
+          # 3.13 — самая новая, на актуальном раннере
+          - python-version: "3.13"
+            os: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
