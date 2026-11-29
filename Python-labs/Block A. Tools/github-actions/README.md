@@ -16,16 +16,17 @@ pull request / push в main / ручной запуск
         ├── ruff                      ruff check  +  ruff format --check
         │
         ├── pytest (Python 3.9)       17 тестов  +  прогон на SVMtrain.csv
+        ├── pytest (Python 3.12)      17 тестов  +  прогон на SVMtrain.csv
         └── pytest (Python 3.13)      17 тестов  +  прогон на SVMtrain.csv
 ```
 
-Три задачи идут параллельно. Если хотя бы одна падает, PR помечается красным крестиком,
+Четыре задачи идут параллельно. Если хотя бы одна падает, PR помечается красным крестиком,
 а замечания ruff (`--output-format=github`) показываются прямо в diff PR рядом с нужными строками.
 
 | Решение | Зачем |
 |---|---|
 | `on: pull_request` без фильтра путей | Проверка запускается на **каждый** PR. Если сделать её обязательной (branch protection), она не «зависнет» на PR, которые не трогают csv-stats |
-| Матрица Python 3.9 и 3.13 | 3.9 — минимальная версия из README csv-stats, 3.13 — самая новая. Ловит и устаревший, и слишком новый синтаксис |
+| Матрица Python 3.9, 3.12 и 3.13 | 3.9 — минимальная версия из README csv-stats, 3.12 — основная версия для разработки (Anaconda) и в Docker-образе, 3.13 — самая новая. Ловит и устаревший, и слишком новый синтаксис |
 | 3.9 на `ubuntu-24.04`, остальное на `ubuntu-latest` | Поддержка Python 3.9 закончилась в октябре 2025, и `setup-python` не собирает её для Ubuntu 26.04 (`ubuntu-latest`). Первый запуск CI упал именно на этом |
 | `actions/checkout@v7`, `setup-python@v7` | Актуальные версии на Node.js 24: версии v4/v5 на Node.js 20 выдают предупреждение об устаревании |
 | `fail-fast: false` | Видно результат обеих версий, даже если одна упала |
@@ -68,6 +69,6 @@ python -m pytest
 ## Как увидеть CI в работе
 
 1. `git switch -c try-ci`, внести изменение в csv-stats, `git push -u origin try-ci`.
-2. Открыть PR на GitHub. Во вкладке **Checks** появятся `ruff`, `pytest (Python 3.9)` и `pytest (Python 3.13)`.
+2. Открыть PR на GitHub. Во вкладке **Checks** появятся `ruff` и `pytest` для Python 3.9, 3.12 и 3.13.
 3. Чтобы PR нельзя было слить с красным CI: **Settings → Branches → Add rule** для `main`,
-   включить *Require status checks to pass* и выбрать эти три проверки.
+   включить *Require status checks to pass* и выбрать эти четыре проверки.

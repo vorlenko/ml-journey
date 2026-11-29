@@ -56,6 +56,9 @@ jobs:
           # и сборок 3.9 для ubuntu-latest (26.04) нет, поэтому раннер закреплён на 24.04.
           - python-version: "3.9"
             os: ubuntu-24.04
+          # 3.12 — основная версия для разработки (Anaconda) и в Docker-образе
+          - python-version: "3.12"
+            os: ubuntu-latest
           # 3.13 — самая новая, на актуальном раннере
           - python-version: "3.13"
             os: ubuntu-latest
