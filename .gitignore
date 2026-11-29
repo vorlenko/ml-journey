@@ -1,8 +1,9 @@
 # Ignore everything starting with a dot
 .*
 
-# ...except this file
+# ...except this file and GitHub Actions workflows
 !.gitignore
+!.github/
 
 # Python bytecode cache
 __pycache__/

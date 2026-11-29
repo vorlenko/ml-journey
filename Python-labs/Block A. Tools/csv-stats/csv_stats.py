@@ -8,8 +8,9 @@
 import argparse
 import csv
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Union
+from typing import Optional, Union
 
 # Значения, которые считаются пропуском (сравнение без учёта регистра и пробелов)
 MISSING_VALUES = {"", "na", "n/a", "nan", "null", "none", "?"}
@@ -72,7 +73,7 @@ def column_stats(name: str, values: Sequence[str]) -> ColumnStats:
             mean=sum(numbers) / len(numbers),
         )
 
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for v in present:
         counts[v] = counts.get(v, 0) + 1
     top = max(counts, key=counts.get)
@@ -86,17 +87,17 @@ def column_stats(name: str, values: Sequence[str]) -> ColumnStats:
     )
 
 
-def read_columns(path: str, delimiter: str = ",", encoding: str = "utf-8") -> Dict[str, List[str]]:
+def read_columns(path: str, delimiter: str = ",", encoding: str = "utf-8") -> dict[str, list[str]]:
     """Прочитать CSV с заголовком и вернуть {имя колонки: список значений}."""
     with open(path, newline="", encoding=encoding) as f:
         reader = csv.reader(f, delimiter=delimiter)
         try:
             header = next(reader)
         except StopIteration:
-            raise ValueError(f"Файл пустой: {path}")
+            raise ValueError(f"Файл пустой: {path}") from None
 
         names = [h.strip() or f"column_{i + 1}" for i, h in enumerate(header)]
-        columns: Dict[str, List[str]] = {n: [] for n in names}
+        columns: dict[str, list[str]] = {n: [] for n in names}
         if len(columns) != len(names):
             raise ValueError("В заголовке есть повторяющиеся имена колонок")
 
@@ -110,7 +111,7 @@ def read_columns(path: str, delimiter: str = ",", encoding: str = "utf-8") -> Di
     return columns
 
 
-def compute_stats(columns: Dict[str, List[str]]) -> List[ColumnStats]:
+def compute_stats(columns: dict[str, list[str]]) -> list[ColumnStats]:
     return [column_stats(name, values) for name, values in columns.items()]
 
 
@@ -122,30 +123,31 @@ def _fmt(value: Optional[Number]) -> str:
     return f"{value:.4g}" if abs(value) >= 1e6 else f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-def format_table(stats: List[ColumnStats], total_rows: int) -> str:
+def format_table(stats: list[ColumnStats], total_rows: int) -> str:
     headers = ["column", "type", "count", "missing", "min", "max", "mean", "unique", "top"]
     rows = []
     for s in stats:
         pct = f"{s.missing} ({s.missing / total_rows:.1%})" if total_rows else "0"
-        rows.append([
-            s.name,
-            s.dtype,
-            str(s.count),
-            pct,
-            _fmt(s.minimum),
-            _fmt(s.maximum),
-            _fmt(s.mean),
-            "—" if s.unique is None else str(s.unique),
-            "—" if s.top is None else s.top,
-        ])
+        rows.append(
+            [
+                s.name,
+                s.dtype,
+                str(s.count),
+                pct,
+                _fmt(s.minimum),
+                _fmt(s.maximum),
+                _fmt(s.mean),
+                "—" if s.unique is None else str(s.unique),
+                "—" if s.top is None else s.top,
+            ]
+        )
 
     widths = [max(len(h), *(len(r[i]) for r in rows)) if rows else len(h) for i, h in enumerate(headers)]
     numeric_cols = {2, 3, 4, 5, 6, 7}
 
-    def line(cells: List[str]) -> str:
+    def line(cells: list[str]) -> str:
         return "  ".join(
-            c.rjust(w) if i in numeric_cols else c.ljust(w)
-            for i, (c, w) in enumerate(zip(cells, widths))
+            c.rjust(w) if i in numeric_cols else c.ljust(w) for i, (c, w) in enumerate(zip(cells, widths))
         ).rstrip()
 
     out = [line(headers), line(["-" * w for w in widths])]
@@ -164,7 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if len(args.delimiter) != 1:
