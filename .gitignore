@@ -9,3 +9,7 @@ __pycache__/
 
 # Результаты запусков в Docker (docker-hello/output)
 output/
+
+# CSV-результаты запусков скрейперов (датасеты вроде csv-stats/SVMtrain.csv не затрагиваются)
+**/web-scraper/*.csv
+**/async-fetcher/*.csv
