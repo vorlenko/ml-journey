@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=7.0
+scipy>=1.9      # только как дополнительный эталон в compare.py и тестах
+ruff==0.17.6
